@@ -16,9 +16,8 @@ oncue renders an OS-neutral job spec into native scheduler definitions (systemd 
 - Never build shell strings. Quote per backend through `src/quote.ts`.
 - `list`, `status`, `run` and `uninstall` act only on definitions carrying the `managed-by oncue <ns>/<name>` marker.
 - A backend is listed only in `src/backends/index.ts`.
-- Golden files and fixtures keep exact bytes: `.gitattributes` disables EOL conversion and oxfmt ignores them.
-- Follow the existing package manager, formatter, linter, and test runner. Do not migrate them as incidental cleanup.
-- Never commit secrets, local environment files, generated credentials, or real user data.
+- Golden files keep exact bytes: `.gitattributes` disables EOL conversion for `tests/golden/**`, and oxfmt ignores golden files and `tests/fixtures/**`.
+- Do not migrate the package manager, formatter, linter, or test runner as incidental cleanup.
 
 ## Commands
 
@@ -33,14 +32,12 @@ oncue renders an OS-neutral job spec into native scheduler definitions (systemd 
 | Unused code | `bun run knip` |
 | Verify | `bun run verify` |
 | Node bundle (`dist/oncue.mjs`) | `bun run build:node` |
-| Integration (touches the real scheduler under a throwaway namespace) | `ONCUE_IT=1 bun test tests/integration` |
+| Integration (installs and removes real jobs in your scheduler under a throwaway namespace; skipped without `ONCUE_IT=1`) | `ONCUE_IT=1 bun test tests/integration` |
 
-oxfmt uses the baseline preset except `singleQuote: false`, which keeps the double quotes the code was written with. `src/quote.ts` disables `no-control-regex` for `FORBIDDEN` because matching control characters is its purpose.
+oxfmt settings live in `.oxfmtrc.json`; its `singleQuote: false` keeps the double quotes the code was written with. `src/quote.ts` disables `no-control-regex` for `FORBIDDEN` because matching control characters is its purpose.
 
 ## Change workflow
 
-- Trace the relevant code path and callers before editing shared behavior.
-- Add or update tests for behavior changes and keep docs accurate.
-- Run the narrowest relevant checks, then `bun run verify` when practical.
+- Add or update tests for behavior changes.
+- Run the narrowest relevant checks while iterating, then `bun run verify` before calling the change done; CI runs the same script.
 - Do not weaken checks to make a change pass; explain intentional exceptions beside the config and here.
-- Run integration tests only with `ONCUE_IT=1`; they install and remove real jobs.
