@@ -149,4 +149,4 @@ ONCUE_IT=1 bun test tests/integration   # touches the real scheduler under a thr
 
 ## License
 
-[MIT](LICENSE)
+[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)
