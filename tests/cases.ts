@@ -57,6 +57,7 @@ export const CASES: Job[] = [
   shape("always", { kind: "keepAlive", restart: "always" }),
   shape("no-delay", { kind: "keepAlive", restart: "always", delaySeconds: 0 }),
   shape("slow-restart", { kind: "keepAlive", restart: "on-failure", delaySeconds: 90 }),
+  shape("stop-codes", { kind: "keepAlive", restart: "on-failure", delaySeconds: 30, stopOnExitCodes: [3, 4] }),
   shape("timeout", { kind: "interval", minutes: 30 }, { timeout: 20 }),
   shape("manual", { kind: "manual" }),
   shape("manual-timeout", { kind: "manual" }, { timeout: 30 }),

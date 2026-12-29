@@ -169,6 +169,9 @@ function render(job: Job, env: Env): Rendered {
     ...(job.schedule.kind === "keepAlive" && job.schedule.restart === "on-failure"
       ? ["Task Scheduler relaunches keepAlive jobs after any exit; restart: on-failure behaves as always"]
       : []),
+    ...(job.schedule.kind === "keepAlive" && job.schedule.stopOnExitCodes
+      ? ["Task Scheduler cannot stop restarting by exit code; stopOnExitCodes is ignored"]
+      : []),
     ...(job.leaveChildrenOnStop ? ["Task Scheduler: leaveChildrenOnStop is ignored"] : []),
     ...(job.schedule.kind === "manual" && job.timeout
       ? ["Task Scheduler applies timeout only to scheduled starts; a manual job's runs have no limit"]

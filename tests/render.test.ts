@@ -32,3 +32,14 @@ for (const backend of BACKENDS) {
     expect(names.toSorted()).toEqual(readdirSync(dir).toSorted());
   });
 }
+
+const ignoresStopCodes = (name: string) =>
+  BACKENDS.filter((b) => {
+    const job = casesFor(b.id).find((c) => c.name === name)!;
+    return b.render(job, fakeEnv).warnings.some((w) => w.includes("stopOnExitCodes is ignored"));
+  }).map((b) => b.id);
+
+test("only systemd stops on exit codes; the others say that they do not", () => {
+  expect(ignoresStopCodes("stop-codes").toSorted()).toEqual(["launchd", "schtasks"]);
+  expect(ignoresStopCodes("always")).toEqual([]);
+});

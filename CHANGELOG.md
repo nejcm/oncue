@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0
+
+- `keepAlive` takes `stopOnExitCodes`, exit codes after which the job is not restarted, for failures a restart cannot fix. systemd `RestartPreventExitStatus=`; launchd and Task Scheduler ignore it, with a warning.
+
 ## 0.3.0
 
 - `schedule: { "kind": "manual" }` installs a job with no schedule: it runs only through `run`, so a job can be tried with `run --wait` before its real schedule is installed. Task Scheduler warns that `timeout` does not apply to it.

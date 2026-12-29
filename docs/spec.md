@@ -97,6 +97,7 @@ A long-running process, started at install (and at login) and restarted when it 
 |---|---|
 | `restart` | `"always"`: restart after any exit. `"on-failure"`: only after a non-zero exit (Task Scheduler treats it as `always`, with a warning) |
 | `delaySeconds` | integer 0..86400, optional: wait before restarting. Task Scheduler rounds it up to whole minutes, minimum 1 |
+| `stopOnExitCodes` | non-empty array of integers 1..255, optional: exit codes after which the job stays stopped until it is started again, for failures a restart cannot fix (a revoked token, a bad config). systemd only; launchd and Task Scheduler ignore it, with a warning |
 
 ### `manual`
 

@@ -44,6 +44,7 @@ On Windows the task runs `powershell.exe -NoProfile -NonInteractive -ExecutionPo
 | timer job | `Type=oneshot` service + timer `WantedBy=timers.target` | | |
 | `manual` | `Type=oneshot` service only, no `[Install]`, never enabled | no schedule keys | no `Triggers` element |
 | `delaySeconds` | `RestartSec=` | `ThrottleInterval` | repetition interval of the `TimeTrigger` |
+| `stopOnExitCodes` | `RestartPreventExitStatus=` | ignored, with a warning | ignored, with a warning |
 | `catchUp` (default on) | `Persistent=true` on `OnCalendar` timers | no key (see [catch-up](#catch-up)) | `StartWhenAvailable` |
 | `timeout` | `TimeoutStartSec=<N>min` in the service | rejected, `UNSUPPORTED` (see [timeout](#timeout)) | `ExecutionTimeLimit PT<N>M`, scheduled starts only (omitted: the 72-hour default) |
 | `leaveChildrenOnStop` | `KillMode=process` (see [children](#children-on-stop)) | `AbandonProcessGroup` | ignored, with a warning |
@@ -79,9 +80,9 @@ Aligned intervals (those dividing an hour, or a day in whole hours) fire on the 
 
 ### keepAlive restarts
 
-- systemd: `Restart=` and `RestartSec=` as given.
-- launchd: `ThrottleInterval` is a minimum spacing between launches rather than a delay after exit **[unverified]**.
-- Task Scheduler cannot restart on exit code. The repeating `TimeTrigger` with `IgnoreNew` relaunches the task within one repetition interval after any exit (at least 1 minute: the schema's [minimum](https://learn.microsoft.com/en-us/windows/win32/taskschd/taskschedulerschema-interval-repetitiontype-element) is `PT1M`), so `restart: "on-failure"` behaves as `"always"` (a warning says so). Whether `RestartOnFailure` reacts to non-zero exit codes or only to launch failures is **[unverified]**.
+- systemd: `Restart=` and `RestartSec=` as given. After an exit code in `stopOnExitCodes` the service stays `failed` until `run`, a repeated `install`, or the next boot (without linger, the next login) starts it.
+- launchd: `ThrottleInterval` is a minimum spacing between launches rather than a delay after exit **[unverified]**. `KeepAlive` tells only a successful exit from a failed one, so `stopOnExitCodes` is ignored.
+- Task Scheduler cannot restart on exit code. The repeating `TimeTrigger` with `IgnoreNew` relaunches the task within one repetition interval after any exit (at least 1 minute: the schema's [minimum](https://learn.microsoft.com/en-us/windows/win32/taskschd/taskschedulerschema-interval-repetitiontype-element) is `PT1M`), so `restart: "on-failure"` behaves as `"always"` and `stopOnExitCodes` is ignored (a warning says so for each). Whether `RestartOnFailure` reacts to non-zero exit codes or only to launch failures is **[unverified]**.
 - Task Scheduler stops tasks after its default execution time limit of 72 hours ([TaskSettings](https://learn.microsoft.com/en-us/windows/win32/taskschd/tasksettings)). `keepAlive` jobs set `ExecutionTimeLimit PT0S` (no limit); `interval` and `calendar` jobs keep the default unless `timeout` sets `PT<N>M`.
 
 ### Sessions and logout

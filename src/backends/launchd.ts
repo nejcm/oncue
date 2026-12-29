@@ -95,7 +95,9 @@ function render(job: Job, env: Env): Rendered {
       ? ["launchd always runs a missed calendar slot on wake; catchUp: false is ignored"]
       : job.catchUp === true && startInterval
         ? ["launchd StartInterval (unaligned intervals) has no catch-up; catchUp: true is ignored"]
-        : [];
+        : job.schedule.kind === "keepAlive" && job.schedule.stopOnExitCodes
+          ? ["launchd cannot stop restarting by exit code; stopOnExitCodes is ignored"]
+          : [];
   return { files: [{ path: plistPath(job, env), content: `${lines.join("\n")}\n` }], warnings };
 }
 

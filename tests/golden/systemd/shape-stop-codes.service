@@ -1,0 +1,14 @@
+# managed-by oncue shape/stop-codes
+[Unit]
+Description=shape/stop-codes
+
+[Service]
+Type=simple
+WorkingDirectory=/tmp
+ExecStart="/usr/bin/true"
+Restart=on-failure
+RestartSec=30
+RestartPreventExitStatus=3 4
+
+[Install]
+WantedBy=default.target

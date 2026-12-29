@@ -57,6 +57,7 @@ function render(job: Job, env: Env): Rendered {
     ...(log ? [`StandardOutput=${log}`, `StandardError=${log}`] : []),
     ...(s.kind === "keepAlive" ? [`Restart=${s.restart}`] : []),
     ...(s.kind === "keepAlive" && s.delaySeconds !== undefined ? [`RestartSec=${s.delaySeconds}`] : []),
+    ...(s.kind === "keepAlive" && s.stopOnExitCodes ? [`RestartPreventExitStatus=${s.stopOnExitCodes.join(" ")}`] : []),
     ...(job.timeout ? [`TimeoutStartSec=${job.timeout}min`] : []),
     ...(job.leaveChildrenOnStop ? ["KillMode=process"] : []),
     ...(s.kind === "keepAlive" ? ["", "[Install]", "WantedBy=default.target"] : []),

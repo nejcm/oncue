@@ -91,9 +91,12 @@ export function validateJob(input: unknown, opts: { install?: boolean } = {}): J
       if (a.weekday !== undefined && a.day !== undefined) fail(`${where}: weekday and day cannot be combined`);
     });
   } else if (s.kind === "keepAlive") {
-    onlyKeys(s, ["kind", "restart", "delaySeconds"], "schedule.");
+    onlyKeys(s, ["kind", "restart", "delaySeconds", "stopOnExitCodes"], "schedule.");
     if (s.restart !== "always" && s.restart !== "on-failure") fail('schedule.restart must be "always" or "on-failure"');
     optInt(s, "delaySeconds", 0, 86400, "schedule");
+    const codes = s.stopOnExitCodes;
+    if (codes !== undefined && (!Array.isArray(codes) || codes.length === 0 || !codes.every((c) => isInt(c, 1, 255))))
+      fail("schedule.stopOnExitCodes must be a non-empty array of integers 1..255");
     if (j.catchUp !== undefined) fail("catchUp applies to timers only");
     if (j.timeout !== undefined) fail("timeout does not apply to keepAlive jobs");
   } else if (s.kind === "manual") {
